@@ -42,9 +42,14 @@ final readonly class GenerateCommand implements CommandInterface
         ?string $patchesFolder = null,
         ?bool $resolveFromDirectory = false
     ): int {
+        $vendorDirName = VendorDirProvider::provideVendorDirName();
         $projectVendorDirectory = VendorDirProvider::provideProjectVendorDirectory();
 
-        $oldAndNewFiles = $this->oldToNewFilesFinder->find($projectVendorDirectory, (bool) $resolveFromDirectory);
+        $oldAndNewFiles = $this->oldToNewFilesFinder->find(
+            $projectVendorDirectory,
+            (bool) $resolveFromDirectory,
+            $vendorDirName
+        );
 
         $composerExtraPatches = [];
         $addedPatchFilesByPackageName = [];
@@ -68,10 +73,12 @@ final readonly class GenerateCommand implements CommandInterface
             );
             $composerExtraPatches[$oldAndNewFile->getPackageName()][] = $patchFileRelativePath;
 
-            $patchFileAbsolutePath = dirname($projectVendorDirectory) . DIRECTORY_SEPARATOR . $patchFileRelativePath;
+            // project root, e.g. 2 levels up for "Packages/Libraries"
+            $projectDirectory = dirname($projectVendorDirectory, substr_count($vendorDirName, '/') + 1);
+            $patchFileAbsolutePath = $projectDirectory . DIRECTORY_SEPARATOR . $patchFileRelativePath;
 
             // dump the patch
-            $patchDiff = $this->patchDiffer->diff($oldAndNewFile);
+            $patchDiff = $this->patchDiffer->diff($oldAndNewFile, $vendorDirName);
 
             if (is_file($patchFileAbsolutePath)) {
                 $message = sprintf('File "%s" was updated', $patchFileRelativePath);

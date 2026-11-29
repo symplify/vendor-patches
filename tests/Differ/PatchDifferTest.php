@@ -22,4 +22,17 @@ final class PatchDifferTest extends AbstractTestCase
         $diff = $patchDiffer->diff($oldAndNewFile);
         $this->assertStringEqualsFile(__DIR__ . '/PatchDifferFixture/expected_diff.php', $diff);
     }
+
+    public function testCustomVendorDir(): void
+    {
+        $patchDiffer = $this->make(PatchDiffer::class);
+
+        $oldFilePath = __DIR__ . '/PatchDifferSource/Packages/Libraries/some/package/file.php.old';
+        $newFilePath = __DIR__ . '/PatchDifferSource/Packages/Libraries/some/package/file.php';
+
+        $oldAndNewFile = new OldAndNewFile($oldFilePath, $newFilePath, 'some/package');
+
+        $diff = $patchDiffer->diff($oldAndNewFile, 'Packages/Libraries');
+        $this->assertStringEqualsFile(__DIR__ . '/PatchDifferFixture/expected_diff.php', $diff);
+    }
 }

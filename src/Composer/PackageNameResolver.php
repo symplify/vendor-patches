@@ -13,9 +13,9 @@ use Symplify\VendorPatches\FileSystem\PathResolver;
  */
 final class PackageNameResolver
 {
-    public function resolveFromPackageComposerJson(string $vendorFile): string
+    public function resolveFromPackageComposerJson(string $vendorFile, string $vendorDirName = 'vendor'): string
     {
-        $packageComposerJsonFilePath = $this->getPackageComposerJsonFilePath($vendorFile);
+        $packageComposerJsonFilePath = $this->getPackageComposerJsonFilePath($vendorFile, $vendorDirName);
 
         $composerJson = FileSystem::loadFileToJson($packageComposerJsonFilePath);
         if (! isset($composerJson['name'])) {
@@ -25,16 +25,16 @@ final class PackageNameResolver
         return $composerJson['name'];
     }
 
-    public function resolveFromVendorDirectory(string $vendorFile): string
+    public function resolveFromVendorDirectory(string $vendorFile, string $vendorDirName = 'vendor'): string
     {
-        $vendorPackageDirectory = PathResolver::resolveVendorDirectory($vendorFile);
+        $vendorPackageDirectory = PathResolver::resolveVendorDirectory($vendorFile, $vendorDirName);
 
         return basename(dirname($vendorPackageDirectory)) . '/' . basename($vendorPackageDirectory);
     }
 
-    private function getPackageComposerJsonFilePath(string $vendorFilePath): string
+    private function getPackageComposerJsonFilePath(string $vendorFilePath, string $vendorDirName): string
     {
-        $vendorPackageDirectory = PathResolver::resolveVendorDirectory($vendorFilePath);
+        $vendorPackageDirectory = PathResolver::resolveVendorDirectory($vendorFilePath, $vendorDirName);
 
         $packageComposerJsonFilePath = $vendorPackageDirectory . '/composer.json';
         if (! is_file($packageComposerJsonFilePath)) {

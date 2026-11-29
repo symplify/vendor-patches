@@ -10,14 +10,15 @@ use Symplify\VendorPatches\Utils\FileSystemHelper;
 
 final class PathResolver
 {
-    /**
-     * @see https://regex101.com/r/ABxOlD/1
-     */
-    private const string VENDOR_PACKAGE_DIRECTORY_REGEX = '#^(?<vendor_package_directory>.*?vendor/[^/]+/[^/]+)#';
-
-    public static function resolveVendorDirectory(string $filePath): string
+    public static function resolveVendorDirectory(string $filePath, string $vendorDirName = 'vendor'): string
     {
-        $match = Regex::match(FileSystemHelper::normalizePath($filePath), self::VENDOR_PACKAGE_DIRECTORY_REGEX);
+        // @see https://regex101.com/r/ABxOlD/1
+        $vendorPackageDirectoryRegex = '#^(?<vendor_package_directory>.*?' . preg_quote(
+            $vendorDirName,
+            '#'
+        ) . '/[^/]+/[^/]+)#';
+
+        $match = Regex::match(FileSystemHelper::normalizePath($filePath), $vendorPackageDirectoryRegex);
         if (! isset($match['vendor_package_directory'])) {
             throw new ShouldNotHappenException('Could not resolve vendor package directory');
         }
