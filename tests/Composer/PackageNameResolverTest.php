@@ -30,4 +30,19 @@ final class PackageNameResolverTest extends AbstractTestCase
 
         $this->assertSame('some/pac.kage', $packageName);
     }
+
+    public function testCustomVendorDir(): void
+    {
+        $packageNameResolver = $this->make(PackageNameResolver::class);
+        $filePath = __DIR__ . '/PackageNameResolverSource/Packages/Libraries/some/pac.kage/src/SomeFile.php';
+
+        $this->assertSame(
+            'some/name',
+            $packageNameResolver->resolveFromPackageComposerJson($filePath, 'Packages/Libraries')
+        );
+        $this->assertSame(
+            'some/pac.kage',
+            $packageNameResolver->resolveFromVendorDirectory($filePath, 'Packages/Libraries')
+        );
+    }
 }

@@ -15,11 +15,6 @@ use Symplify\VendorPatches\ValueObject\OldAndNewFile;
 final readonly class PatchDiffer
 {
     /**
-     * @see https://regex101.com/r/n2NXxy/2
-     */
-    private const string LOCAL_PATH_REGEX = '#vendor/[^/]+/[^/]+/(?<local_path>.+)$#';
-
-    /**
      * @see https://regex101.com/r/ARznJR/1
      */
     private const string END_NEW_REGEX = '#\.old$#m';
@@ -39,24 +34,27 @@ final readonly class PatchDiffer
     ) {
     }
 
-    public function diff(OldAndNewFile $oldAndNewFile): string
+    public function diff(OldAndNewFile $oldAndNewFile, string $vendorDirName = 'vendor'): string
     {
         $diff = $this->unifiedDiffer->diff($oldAndNewFile->getOldFileContents(), $oldAndNewFile->getNewFileContents());
 
         $oldFilePath = Regex::replace($oldAndNewFile->getOldFilePath(), self::END_NEW_REGEX, '');
-        $patchedOldFileRelativePath = $this->resolveRelativeFilePath($oldFilePath);
+        $patchedOldFileRelativePath = $this->resolveRelativeFilePath($oldFilePath, $vendorDirName);
 
         $newFilePath = $oldAndNewFile->getNewFilePath();
-        $patchedNewFileRelativePath = $this->resolveRelativeFilePath($newFilePath);
+        $patchedNewFileRelativePath = $this->resolveRelativeFilePath($newFilePath, $vendorDirName);
 
         $clearedDiff = Regex::replace($diff, self::START_ORIGINAL_REGEX, '--- ' . $patchedOldFileRelativePath);
 
         return Regex::replace($clearedDiff, self::START_NEW_REGEX, '+++ ' . $patchedNewFileRelativePath);
     }
 
-    private function resolveRelativeFilePath(string $beforeFilePath): string
+    private function resolveRelativeFilePath(string $beforeFilePath, string $vendorDirName): string
     {
-        $match = Regex::match(FileSystemHelper::normalizePath($beforeFilePath), self::LOCAL_PATH_REGEX);
+        // @see https://regex101.com/r/n2NXxy/2
+        $localPathRegex = '#' . preg_quote($vendorDirName, '#') . '/[^/]+/[^/]+/(?<local_path>.+)$#';
+
+        $match = Regex::match(FileSystemHelper::normalizePath($beforeFilePath), $localPathRegex);
 
         if (! isset($match['local_path'])) {
             throw new ShouldNotHappenException();

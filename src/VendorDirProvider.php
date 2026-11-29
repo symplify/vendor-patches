@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Symplify\VendorPatches;
 
 use Composer\Autoload\ClassLoader;
+use Entropy\Utils\FileSystem;
 use ReflectionClass;
 use Symplify\VendorPatches\Exception\ShouldNotHappenException;
 
@@ -12,12 +13,31 @@ final class VendorDirProvider
 {
     public static function provideProjectVendorDirectory(): string
     {
-        $cwdVendorDirectory = getcwd() . '/vendor';
+        $cwdVendorDirectory = getcwd() . '/' . self::provideVendorDirName();
         if (is_dir($cwdVendorDirectory)) {
             return $cwdVendorDirectory;
         }
 
         return self::provide();
+    }
+
+    /**
+     * Vendor dir name from project composer.json "config.vendor-dir", e.g. "Packages/Libraries"
+     */
+    public static function provideVendorDirName(): string
+    {
+        $composerJsonFilePath = getcwd() . '/composer.json';
+        if (! is_file($composerJsonFilePath)) {
+            return 'vendor';
+        }
+
+        $composerJson = FileSystem::loadFileToJson($composerJsonFilePath);
+        $vendorDir = $composerJson['config']['vendor-dir'] ?? null;
+        if (! is_string($vendorDir) || $vendorDir === '') {
+            return 'vendor';
+        }
+
+        return rtrim($vendorDir, '/');
     }
 
     public static function provide(): string

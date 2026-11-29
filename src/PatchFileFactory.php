@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Symplify\VendorPatches;
 
-use Entropy\Attributes\RelatedTest;
 use Entropy\Utils\Strings;
 use Symplify\VendorPatches\FileSystem\PathResolver;
-use Symplify\VendorPatches\Tests\PatchFileFactory\PatchFileFactoryTest;
 use Symplify\VendorPatches\ValueObject\OldAndNewFile;
 
-#[RelatedTest(testClass: PatchFileFactoryTest::class)]
+/**
+ * @see \Symplify\VendorPatches\Tests\PatchFileFactory\PatchFileFactoryTest
+ */
 final class PatchFileFactory
 {
     private string $outputFolder = 'patches';

@@ -21,7 +21,7 @@ final readonly class OldToNewFilesFinder
     /**
      * @return OldAndNewFile[]
      */
-    public function find(string $directory, bool $resolveFromDirectory = false): array
+    public function find(string $directory, bool $resolveFromDirectory = false, string $vendorDirName = 'vendor'): array
     {
         $oldAndNewFiles = [];
 
@@ -35,9 +35,9 @@ final readonly class OldToNewFilesFinder
             }
 
             if ($resolveFromDirectory) {
-                $packageName = $this->packageNameResolver->resolveFromVendorDirectory($newFilePath);
+                $packageName = $this->packageNameResolver->resolveFromVendorDirectory($newFilePath, $vendorDirName);
             } else {
-                $packageName = $this->packageNameResolver->resolveFromPackageComposerJson($newFilePath);
+                $packageName = $this->packageNameResolver->resolveFromPackageComposerJson($newFilePath, $vendorDirName);
             }
 
             $oldAndNewFiles[] = new OldAndNewFile($oldFilePath, $newFilePath, $packageName);
