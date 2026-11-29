@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Symplify\VendorPatches\Composer;
 
-use Entropy\Attributes\RelatedTest;
 use Entropy\Utils\FileSystem;
-use Symplify\VendorPatches\Tests\Composer\ComposerPatchesConfigurationUpdater\ComposerPatchesConfigurationUpdaterTest;
 use Symplify\VendorPatches\Utils\ParametersMerger;
 
-#[RelatedTest(testClass: ComposerPatchesConfigurationUpdaterTest::class)]
+/**
+ * @see \Symplify\VendorPatches\Tests\Composer\ComposerPatchesConfigurationUpdater\ComposerPatchesConfigurationUpdaterTest
+ */
 final readonly class ComposerPatchesConfigurationUpdater
 {
     public function __construct(
