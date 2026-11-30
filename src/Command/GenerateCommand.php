@@ -88,6 +88,7 @@ final readonly class GenerateCommand implements CommandInterface
                 $this->outputPrinter->yellow($message);
             }
 
+            FileSystem::ensureDirectoryExists(dirname($patchFileAbsolutePath));
             FileSystem::write($patchFileAbsolutePath, $patchDiff);
 
             $addedPatchFilesByPackageName[$oldAndNewFile->getPackageName()][] = $patchFileRelativePath;
